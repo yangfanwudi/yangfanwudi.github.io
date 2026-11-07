@@ -19,7 +19,7 @@
   /* 击杀事件 → Toast（渲染由触发方完成） */
   MB.state.on('kill', function (e) {
     const d = MB.game.DIFF[e.task.difficulty] || MB.game.DIFF.normal;
-    MB.ui.toast('<img class="t-img" src="' + d.icon + '" alt="" width="34" height="34">',
+    MB.ui.toast('<img class="t-img" src="' + d.icon + '" alt="">',
       '+' + e.xp + ' XP', '击败了「' + e.task.title + '」', 'kill');
     (e.newAch || []).forEach(function (a) {
       MB.ui.toast(a.emoji, '成就解锁 · ' + a.name, a.desc, 'achv');
