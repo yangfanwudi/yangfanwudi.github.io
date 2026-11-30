@@ -7,6 +7,24 @@ const appEl = document.getElementById("app");
 const audioEl = document.getElementById("player");
 const toastEl = document.getElementById("toast");
 
+// 静态托管（GitHub Pages）上没有本地 /media/ 目录，noname 路径必 404 再兜底 jsDelivr。
+// 首次加载时探测一次本地媒体：不可达则本会话直接走远程，省掉每张图一次无效请求。
+// 用 HEAD fetch（catch 住错误）而不是 <img>，避免浏览器往控制台打 404 报错。
+let localMediaOk = null; // null=未探测, true/false=探测结果
+async function probeLocalMedia() {
+  if (localMediaOk !== null) return localMediaOk;
+  try {
+    const res = await fetch(`${CFG.mediaBase || "/media/"}thumbs/noname/buzhi.webp`, { method: "HEAD" });
+    localMediaOk = res.ok;
+  } catch {
+    // file:// 下 fetch 可能直接抛错，视为本地可用（build_standalone 场景）
+    localMediaOk = location.protocol !== "http:" && location.protocol !== "https:";
+  }
+  return localMediaOk;
+}
+const mediaProbe = (location.protocol === "http:" || location.protocol === "https:") ? probeLocalMedia() : Promise.resolve(true);
+mediaProbe.then((ok) => { window.__sgsLocalMediaOk = ok; });
+
 const STORE_KEY = "sgs-study:v1";
 const PAGE_SIZE = 60;
 const LINE_PAGE_SIZE = 100;
@@ -16,7 +34,6 @@ const FACTION_CLASS = { wei: "wei", shu: "shu", wu: "wu", qun: "qun", shen: "she
 
 const state = {
   index: null,
-  search: null,
   searchMap: new Map(),
   heroMap: new Map(),
   heroCache: new Map(),
@@ -49,6 +66,28 @@ function esc(value) {
 
 function escAttr(value) {
   return esc(value).replace(/`/g, "&#96;");
+}
+
+// 数据源（无名杀等）的技能描述/武将简介里混有 <li> <br> <span> 等标记，
+// 直接 esc 会把字面标签显示给用户。这里剥掉所有标签并恢复换行语义。
+function plainText(value) {
+  let s = String(value ?? "");
+  // 换行类标签先转成真实换行，再剥其余标签
+  s = s
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/(?:p|div|li|tr|h[1-6])>/gi, "\n")
+    .replace(/<li\b[^>]*>/gi, "· ")
+    .replace(/<[^>]*>/g, "")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+  return s;
 }
 
 function debounce(fn, wait = 250) {
@@ -321,6 +360,11 @@ function mediaUrl(path) {
   if (path.startsWith("bwiki/") || path.startsWith("thumbs/")) {
     return `${CFG.mediaBase || "/media/"}${path}`;
   }
+  // 本会话已探测到本地 /media/ 不存在（静态托管）时，noname 路径直接走远程，
+  // 避免每个武将图先吃一次 404 再兜底。
+  if (CFG.mediaMode !== "remote" && window.__sgsLocalMediaOk === false) {
+    return remoteMediaUrl(path);
+  }
   if (CFG.mediaMode === "local-first") {
     return `${CFG.mediaBase || "/media/"}${CFG.nonamePrefix || "noname/"}${path}`;
   }
@@ -425,7 +469,7 @@ function lineList(lines) {
   }
   return `<ul class="line-list">${lines
     .map(
-      (line) => `<li class="line-row"><span class="line-text">${esc(line.text)}</span>${audioButton(line)}</li>`
+      (line) => `<li class="line-row"><span class="line-text">${esc(plainText(line.text))}</span>${audioButton(line)}</li>`
     )
     .join("")}</ul>`;
 }
@@ -433,7 +477,7 @@ function lineList(lines) {
 function skillBlock(skill) {
   return `<section class="skill-block">
     <div class="skill-head"><span class="skill-name">${esc(skill.name || skill.id)}</span></div>
-    ${skill.description ? `<p class="skill-desc">${esc(skill.description)}</p>` : ""}
+    ${skill.description ? `<p class="skill-desc">${esc(plainText(skill.description))}</p>` : ""}
     ${lineList(skill.lines)}
   </section>`;
 }
@@ -444,7 +488,7 @@ function dieBlock(hero) {
   return `<ul class="line-list">${lines
     .map(
       (line) =>
-        `<li class="line-row"><span class="line-text"><span class="die">${esc(line.text)}</span></span>${audioButton(line)}</li>`
+        `<li class="line-row"><span class="line-text"><span class="die">${esc(plainText(line.text))}</span></span>${audioButton(line)}</li>`
     )
     .join("")}</ul>`;
 }
@@ -524,7 +568,7 @@ async function renderToday() {
             ${hero.title ? `<span class="hero-title">${esc(hero.title)}</span>` : ""}
           </div>
           <div class="hero-meta">${heroBadges(hero)}</div>
-          ${hero.intro ? `<p class="hero-intro">${esc(hero.intro)}</p>` : ""}
+          ${hero.intro ? `<p class="hero-intro">${esc(plainText(hero.intro))}</p>` : ""}
           <div class="detail-section"><h3>技能与台词</h3>${hero.skills.map(skillBlock).join("")}</div>
           <div class="detail-section"><h3>阵亡</h3>${dieBlock(hero)}</div>
           ${extraBlock(hero)}
@@ -752,9 +796,9 @@ function skinStrip(hero) {
 function skinInfoHtml(skin) {
   if (!skin) return "";
   const lineHtml = (line) =>
-    `<li class="line-row"><span class="line-text">${esc(line.text)}</span>${audioButton(line)}</li>`;
+    `<li class="line-row"><span class="line-text">${esc(plainText(line.text))}</span>${audioButton(line)}</li>`;
   const dieHtml = (line) =>
-    `<li class="line-row"><span class="line-text"><span class="die">${esc(line.text)}</span></span>${audioButton(line)}</li>`;
+    `<li class="line-row"><span class="line-text"><span class="die">${esc(plainText(line.text))}</span></span>${audioButton(line)}</li>`;
 
   const groups = new Map();
   for (const line of skin.lines || []) {
@@ -780,7 +824,7 @@ function skinInfoHtml(skin) {
       <div class="item"><div class="k">收藏册</div><div class="v">${esc(skin.pack || "未收录")}</div></div>
       <div class="item"><div class="k">语音</div><div class="v">${skin.audioCount ? `${skin.audioCount} 条` : "暂无"}</div></div>
     </div>
-    ${skin.story ? `<p class="skin-story">${esc(skin.story)}</p>` : ""}
+    ${skin.story ? `<p class="skin-story">${esc(plainText(skin.story))}</p>` : ""}
     ${blocks.join("") || `<p class="small muted">该皮肤暂无专属台词。可展开下方“经典形象技能与台词”查看原台词。</p>`}
   </div>`;
 }
@@ -846,7 +890,7 @@ async function renderHero(id, keepScroll = false) {
             <div class="hero-meta">${heroBadges(hero)}</div>
           </div>
         </div>
-        ${hero.intro ? `<p class="hero-intro" style="max-height:none">${esc(hero.intro)}</p>` : ""}
+        ${hero.intro ? `<p class="hero-intro" style="max-height:none">${esc(plainText(hero.intro))}</p>` : ""}
         ${skin ? skinInfoHtml(skin) : ""}
         ${
           skin
@@ -894,7 +938,7 @@ function updateLinesResults() {
       .map(
         (line) => `<div class="line-item">
           <a class="who" href="#/hero/${encodeURIComponent(line.heroId)}">${esc(line.heroName)}</a>
-          <span class="txt">${esc(line.text)}</span>
+          <span class="txt">${esc(plainText(line.text))}</span>
           <span class="what">${esc(line.skill)} · ${esc(line.packName)}</span>
           <span>${audioButton(line)}</span>
         </div>`
@@ -1055,9 +1099,10 @@ node tools/fetch_media.mjs --heroes=pilot
 node app/server.mjs</pre>
         <p>全量素材下载：<code>node tools/fetch_media.mjs --all</code>。皮肤试点见 <code>docs/资源索引.md</code>。</p>
         <h2>素材与版权</h2>
-        <p>武将原画、皮肤、语音、台词版权归杭州游卡及相关创作者所有。本项目默认只供个人本地学习；公开部署时请不要托管全量美术/音频，或只展示文本与元数据。</p>
+        <p>武将原画、皮肤、语音、台词文本版权归杭州游卡（YOKA）及相关创作者所有。本站不含广告、统计脚本或任何追踪器。</p>
+        <p>本站不托管任何游卡美术/音频文件：本地媒体目录不存在时，原画与语音通过 jsDelivr 直接从开源项目 <a href="https://github.com/libnoname/noname" target="_blank" rel="noreferrer">libnoname/noname</a> 的仓库加载（GPL-3.0，文件仍为游卡版权素材）。文字资料（武将简介、技能描述、台词文本）同样来自该开源项目的公开数据，仅作学习展示。如你是权利人并希望移除某些素材的引用，请通过<a href="https://hub.vocabfan.online/privacy.html" target="_blank" rel="noreferrer">隐私页</a>中的联系方式反馈。</p>
         <h2>技术</h2>
-        <p>纯静态 HTML/CSS/ES Module，无构建步骤；<code>app/server.mjs</code> 是零依赖 Node 服务器，负责静态文件、Range 音频、<code>/media/</code> 本地优先与 jsDelivr 兜底。学习记录存在 <code>localStorage</code> 的 <code>${STORE_KEY}</code>。</p>
+        <p>纯静态 HTML/CSS/ES Module，无构建步骤；<code>app/server.mjs</code> 是零依赖 Node 服务器，负责静态文件、Range 音频、<code>/media/</code> 本地优先与 jsDelivr 兜底。学习记录存在 <code>localStorage</code> 的 <code>${STORE_KEY}</code>，不上传服务器。</p>
         <p class="small muted">数据版本：${esc(state.index.commit || "unknown")} · 生成于 ${esc(state.index.generatedAt || "")}</p>
       </div>
     </article>`;
@@ -1358,13 +1403,9 @@ async function init() {
     }
   }, 20000);
   try {
-    const [index, search] = await Promise.all([
-      fetchJson("data/index.json"),
-      fetchJson("data/search.json").catch(() => ({ entries: [] })),
-    ]);
+    const index = await fetchJson("data/index.json");
     state.index = index;
-    state.search = search;
-    state.searchMap = new Map((search.entries || []).map((e) => [e.id, e.text]));
+    state.searchMap = new Map();
     state.heroMap = new Map(index.heroes.map((h) => [h.id, h]));
     state.store = loadStore();
     const commitEl = document.getElementById("footer-commit");
@@ -1372,6 +1413,18 @@ async function init() {
     window.addEventListener("hashchange", route);
     route();
     setTimeout(hideBoot, 120);
+    // search.json（~380KB）只在武将页输入搜索词时才需要；空闲时后台再拉，
+    // 不阻塞首屏（today/browse 渲染不读 searchMap 的内容，仅搜索时用）。
+    const loadSearch = async () => {
+      try {
+        const search = await fetchJson("data/search.json");
+        state.searchMap = new Map((search.entries || []).map((e) => [e.id, e.text]));
+      } catch {
+        // 失败时搜索退化为按名称/称号过滤（browseFiltered 对空 searchMap 有兜底）。
+      }
+    };
+    if (typeof requestIdleCallback === "function") requestIdleCallback(loadSearch, { timeout: 4000 });
+    else setTimeout(loadSearch, 1200);
   } catch (err) {
     renderBootError(err);
   }
