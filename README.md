@@ -23,6 +23,5 @@
 ## 维护约定
 
 - 新增作品时：在 `index.html` 的卡片网格加一张卡片，同仓库托管的页面把路径加进 `sitemap.xml`
-- 子目录各自维护 `README.md`（如 `task/README.md`、`math/README.md`）
+- 子目录各自维护 `README.md`（如 `task/README.md`）
 - og 封面统一 1200×630，存放在各子目录内（如 `task/assets/og-cover.jpg`），meta 里写完整绝对 URL
-- **math 构建产物**：`math/assets/*` 为 Vite hash 文件名（每次重建都会变，勿在文档里写死）；JS bundle 中的 `.webp` 横幅引用与同名文件必须成对存在，详见 `math/README.md`（21 个互动关卡、部署红线与许可）

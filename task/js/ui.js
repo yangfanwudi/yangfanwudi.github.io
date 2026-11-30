@@ -49,15 +49,15 @@
     const el = $('#bossBanner');
     el.classList.toggle('boss-defeated', defeated);
     el.innerHTML =
-      '<img class="boss-img" src="assets/icons/boss.png" alt="Boss">' +
+      '<img class="boss-img" src="assets/icons/boss.png" alt="本周 Boss 头像" width="88" height="88">' +
       '<div class="boss-info">' +
         '<div class="boss-top"><h2>👑 本周 Boss：' + U.esc(b.title) + '</h2>' +
         '<span class="boss-week">' + U.esc(b.weeklyKey) + '</span></div>' +
         '<div class="boss-desc">' + (defeated
           ? '🏅 已被勇者击败！下周将刷新新的 Boss。'
-          : '每击败一只任务怪物，就对 Boss 造成等量经验值的伤害。') + '</div>' +
+          : '每击败一只任务怪物，就对 Boss 造成等量经验值的伤害。已造成 ' + dmg + ' 伤害。') + '</div>' +
         '<div class="hpbar"><div class="hpbar-fill' + (pct <= 25 && !defeated ? ' hp-low' : '') + '" style="width:' + (defeated ? 0 : pct) + '%"></div>' +
-        '<span class="hpbar-text">' + (defeated ? '已被击败 🎉' : b.hp + ' / ' + b.maxHp + ' HP · 已造成 ' + dmg + ' 伤害') + '</span></div>' +
+        '<span class="hpbar-text">' + (defeated ? '已被击败 🎉' : b.hp + ' / ' + b.maxHp + ' HP') + '</span></div>' +
       '</div>' +
       '<div class="boss-actions"><button class="btn ghost" id="bossEditBtn">编辑 Boss</button></div>';
     $('#bossEditBtn').addEventListener('click', openBossModal);
@@ -78,7 +78,7 @@
         .sort(function (a, b) { return (b.doneAt || b.createdAt) - (a.doneAt || a.createdAt); });
       const cards = list.map(cardHtml).join('');
       const emptyHtml = list.length ? '' :
-        '<div class="empty"><img src="assets/icons/empty-state.png" alt=""><p>' + col.empty + '</p></div>';
+        '<div class="empty"><img src="assets/icons/empty-state.png" alt="" width="92" height="92" loading="lazy"><p>' + col.empty + '</p></div>';
       return '<section class="col" data-status="' + col.status + '">' +
         '<header class="col-head"><h2>' + col.title + '</h2><span class="col-count">' + list.length + '</span></header>' +
         '<div class="cards">' + cards + emptyHtml + '</div>' +
@@ -105,7 +105,7 @@
       ? '<span class="tag done-at">' + new Date(t.doneAt).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }) + ' 击败</span>'
       : '';
     return '<article class="card diff-' + U.esc(t.difficulty) + '" draggable="true" data-id="' + U.esc(t.id) + '">' +
-      '<img class="card-monster" src="' + d.icon + '" alt="">' +
+      '<img class="card-monster" src="' + d.icon + '" alt="" width="46" height="46" loading="lazy">' +
       '<div class="card-body">' +
         '<div class="card-title">' + U.esc(t.title) + '</div>' +
         (t.note ? '<div class="card-note">' + U.esc(t.note) + '</div>' : '') +
@@ -271,6 +271,18 @@
   }
 
   /* ---------- 模态框 ---------- */
+  let lastFocused = null; // 打开前焦点，关闭时归还
+
+  /* 简易 focus trap：Tab 循环限制在弹层内，防止焦点逃逸到被遮罩的页面 */
+  function trapFocus(modal, e) {
+    const focusables = modal.querySelectorAll(
+      'button, [href], input:not([type="hidden"]), textarea, select, [tabindex]:not([tabindex="-1"])');
+    if (!focusables.length) return;
+    const first = focusables[0], last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
+
   function openTaskModal(id) {
     const form = $('#taskForm');
     form.reset();
@@ -290,20 +302,24 @@
       form.querySelector('input[name="category"][value="focus"]').checked = true;
       form.querySelector('input[name="repeat"][value="once"]').checked = true;
     }
+    lastFocused = document.activeElement;
     $('#taskModal').hidden = false;
     setTimeout(function () { $('#taskTitle').focus(); }, 60);
   }
 
   function openBossModal() {
     const b = MB.state.state.boss;
+    lastFocused = document.activeElement;
     $('#bossTitle').value = b.title;
     $('#bossHp').value = b.maxHp;
     $('#bossModal').hidden = false;
+    setTimeout(function () { $('#bossTitle').focus(); }, 60);
   }
 
   U.closeModals = function () {
     $('#taskModal').hidden = true;
     $('#bossModal').hidden = true;
+    if (lastFocused && lastFocused.parentNode) { lastFocused.focus(); lastFocused = null; }
   };
 
   /* ---------- Toast ---------- */
@@ -382,6 +398,8 @@
     });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') U.closeModals();
+      if (e.key === 'Tab' && !$('#taskModal').hidden) trapFocus($('#taskModal'), e);
+      if (e.key === 'Tab' && !$('#bossModal').hidden) trapFocus($('#bossModal'), e);
     });
 
     // 页脚：导出 / 导入 / 重置
