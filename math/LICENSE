@@ -1,0 +1,7 @@
+MathPlayground — 版权所有 (c) 2026 yangfanwudi
+
+本目录（代码、文案、关卡设计与截图）未设开源许可：保留所有权利（All rights reserved）。
+如需引用或二次分发，请先开 issue 联系。
+
+数学教学内容为原创；页面无第三方游戏素材依赖。
+运行时依赖（Vue / Three.js / KaTeX / Tailwind CSS）各自遵循其原始开源许可。
