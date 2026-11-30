@@ -4,13 +4,29 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>打怪升级 · 日常任务看板</title>
+  <meta name="description" content="打怪升级——把日常任务变成怪物讨伐的看板：完成得 XP、升级、掉装备、拿成就；数据只存在本地浏览器，可导出备份，无需登录，手机可用。">
+  <link rel="canonical" href="https://hub.vocabfan.online/task/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="打怪升级 · 日常任务看板">
+  <meta property="og:title" content="打怪升级 · 日常任务看板">
+  <meta property="og:description" content="把日常变成讨伐之旅：召唤任务怪物、击杀获得经验、挑战每周 Boss，让坚持像玩游戏一样上瘾。">
+  <meta property="og:url" content="https://hub.vocabfan.online/task/">
+  <meta property="og:image" content="https://hub.vocabfan.online/task/assets/og-cover.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="打怪升级看板实况：本周 Boss 血条、任务怪物列与击杀任务获得经验的战利提示">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="打怪升级 · 日常任务看板">
+  <meta name="twitter:description" content="把日常变成讨伐之旅：召唤任务怪物、击杀获得经验、挑战每周 Boss。">
+  <meta name="twitter:image" content="https://hub.vocabfan.online/task/assets/og-cover.jpg">
   <link rel="icon" type="image/png" href="assets/icons/logo.png">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <img class="brand-logo" src="assets/icons/logo.png" alt="logo">
+      <img class="brand-logo" src="assets/icons/logo.png" alt="打怪升级 logo：插在小山丘上的旗帜与剑" width="42" height="42">
       <div>
         <h1>打怪升级</h1>
         <span class="sub">日常任务看板 · 把日常变成讨伐之旅</span>
@@ -67,6 +83,7 @@
     <input type="file" id="importFile" accept=".json,application/json" hidden>
     <button class="btn danger" id="resetBtn">重置存档</button>
     <span class="foot-note">v1.7 · 数据保存在本浏览器 localStorage，请定期导出备份</span>
+    <a class="foot-link" href="https://hub.vocabfan.online/">← 返回 zcode 站点导航</a>
   </footer>
 
   <!-- 任务模态框 -->
@@ -86,13 +103,13 @@
         <span>怪物强度（难度越高，经验越多）</span>
         <div class="opt-row">
           <label class="opt"><input type="radio" name="difficulty" value="easy">
-            <span class="opt-in"><img class="opt-ico" src="assets/icons/monster-easy.png" alt="">简单 <b>+10</b></span></label>
+            <span class="opt-in"><img class="opt-ico" src="assets/icons/monster-easy.png" alt="" width="24" height="24">简单 <b>+10</b></span></label>
           <label class="opt"><input type="radio" name="difficulty" value="normal">
-            <span class="opt-in"><img class="opt-ico" src="assets/icons/monster-normal.png" alt="">普通 <b>+20</b></span></label>
+            <span class="opt-in"><img class="opt-ico" src="assets/icons/monster-normal.png" alt="" width="24" height="24">普通 <b>+20</b></span></label>
           <label class="opt"><input type="radio" name="difficulty" value="hard">
-            <span class="opt-in"><img class="opt-ico" src="assets/icons/monster-hard.png" alt="">困难 <b>+40</b></span></label>
+            <span class="opt-in"><img class="opt-ico" src="assets/icons/monster-hard.png" alt="" width="24" height="24">困难 <b>+40</b></span></label>
           <label class="opt"><input type="radio" name="difficulty" value="epic">
-            <span class="opt-in"><img class="opt-ico" src="assets/icons/monster-epic.png" alt="">史诗 <b>+80</b></span></label>
+            <span class="opt-in"><img class="opt-ico" src="assets/icons/monster-epic.png" alt="" width="24" height="24">史诗 <b>+80</b></span></label>
         </div>
       </div>
       <div class="field">
