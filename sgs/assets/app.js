@@ -1413,7 +1413,7 @@ async function init() {
     window.addEventListener("hashchange", route);
     route();
     setTimeout(hideBoot, 120);
-    // search.json（~380KB）只在武将页输入搜索词时才需要；空闲时后台再拉，
+    // search.json（磁盘 ~1.1MB，gzip 传输 ~380KB）只在武将页输入搜索词时才需要；空闲时后台再拉，
     // 不阻塞首屏（today/browse 渲染不读 searchMap 的内容，仅搜索时用）。
     const loadSearch = async () => {
       try {
