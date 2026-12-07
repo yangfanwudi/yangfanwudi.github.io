@@ -1,5 +1,7 @@
 /* game.js — 游戏化规则（纯函数与常量，无 DOM、无存储）
  * 内容：难度/类别/重复规则、等级与称号公式、装备、成就、日期工具
+ * v2.0 新增：暴击/连击加成、掉落与材料池、勇者商店商品表、经济常量（G.ECON）
+ * 借鉴声明：暴击/连击/掉落/怒气为思路借鉴（HabitRPG GPL-3.0，仅概念未抄代码，公式按等级重新设计）
  */
 (function () {
   'use strict';
@@ -25,6 +27,88 @@
 
   G.REPEAT = { once: '仅一次', daily: '每日循环' };
 
+  /* ---------- 经济常量（G2/G3/G4 全部数值集中于此，调参只改这里） ---------- */
+  G.ECON = {
+    goldPerDifficulty: { easy: 2, normal: 4, hard: 8, epic: 16 }, // 基础金币/击杀
+    bossBonusGold: 30,      // 击败本周 Boss 额外金币
+    killHeal: 6,            // 每次击杀回血
+    potionHeal: 25,         // 治疗药水回血
+    rageStrikeDamage: 12,   // Boss 嘲讽一击伤害
+    ragePerDayMax: 2,       // 单日怒气上限
+    rageMax: 5,             // 怒气槽总格数
+    bagCap: 60,             // 背包材料上限（超出折现）
+    dropBaseRate: 0.30,     // 掉落基础率
+    dropRateCap: 0.75,      // 掉落率硬上限（当前参数实际最高 ≈0.43 不可达，仅防未来调参失控）
+    milestones: [           // 连击里程碑（Duolingo 四档节奏）
+      { days: 7, gold: 30 },
+      { days: 21, gold: 80 },
+      { days: 30, gold: 150 },
+      { days: 100, gold: 400 }
+    ]
+  };
+
+  /* ---------- G1 暴击与连击（纯函数） ---------- */
+  G.critChance  = function (lv) { return Math.min(0.30, 0.08 + lv * 0.008); }; // Lv1≈8.8%，Lv10≈16%，上限30%
+  G.critMult    = function (lv) { return Math.min(2.5, 1.5 + lv * 0.05);   }; // Lv1=1.55，Lv10=2.0，上限2.5
+  G.streakBonus = function (days) { return 1 + Math.min(30, Math.max(0, days)) / 100; }; // 1.00–1.30
+
+  /* ---------- G2 材料池与掉落 ---------- */
+  G.RARITY = {
+    common: { name: '普通', color: '#9ca3af' },
+    rare:   { name: '稀有', color: '#3b82f6' },
+    epic:   { name: '史诗', color: '#8b5cf6' },
+    legend: { name: '传说', color: '#f59e0b' }
+  };
+  G.MATERIALS = {
+    common: [
+      { emoji: '🌰', name: '橡果',     sell: 8 },
+      { emoji: '🧶', name: '粗糙毛线', sell: 8 },
+      { emoji: '🦴', name: '碎骨',     sell: 8 }
+    ],
+    rare: [
+      { emoji: '💧', name: '夜露', sell: 20 },
+      { emoji: '🦷', name: '狼牙', sell: 20 }
+    ],
+    epic: [
+      { emoji: '🔮', name: '紫晶', sell: 50 },
+      { emoji: '🔥', name: '余烬', sell: 50 }
+    ],
+    legend: [
+      { emoji: '🐲', name: '龙鳞',     sell: 120 },
+      { emoji: '👑', name: '王冠碎片', sell: 120 }
+    ]
+  };
+  /* 掷一次掉落：返回材料对象或 null（稀有度 普通55/稀有27/史诗13/传说5） */
+  G.rollDrop = function (streakDays, hasLuck, lowMorale) {
+    const rate = Math.min(G.ECON.dropRateCap, G.ECON.dropBaseRate * G.streakBonus(streakDays) *
+      (hasLuck ? 1.1 : 1) * (lowMorale ? 0.5 : 1));
+    if (Math.random() >= rate) return null;
+    const r = Math.random() * 100;
+    let rarity;
+    if (r < 55) rarity = 'common';
+    else if (r < 82) rarity = 'rare';
+    else if (r < 95) rarity = 'epic';
+    else rarity = 'legend';
+    const pool = G.MATERIALS[rarity];
+    const m = pool[Math.floor(Math.random() * pool.length)];
+    return {
+      id: 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      rarity: rarity, emoji: m.emoji, name: m.name, sell: m.sell, gotAt: Date.now()
+    };
+  };
+
+  /* ---------- G2 勇者商店商品表 ---------- */
+  G.SHOP = [
+    { id: 'talisman', emoji: '🧊', name: '护肝符',   price: 80,  cap: 2,
+      desc: '漏做日常的当天自动消耗，连击不断', auto: true },
+    { id: 'rage',     emoji: '⚡', name: '狂暴药剂', price: 50,  cap: 3,
+      desc: '下一次击杀 XP ×2；每杀自动消耗 1 个', auto: true },
+    { id: 'potion',   emoji: '🧪', name: '治疗药水', price: 40,  cap: 5,
+      desc: '恢复 25 HP，并解除士气低落' },
+    { id: 'luck',     emoji: '🍀', name: '幸运护符', price: 120, cap: 1, unique: true,
+      desc: '永久掉落率 +10%（唯一）' }
+  ];
+
   /* 等级公式：到达 n 级累计需 50*(n-1)*n 经验（L2=100, L3=300, L4=600 …） */
   G.levelFromXp = function (xp) {
     let lv = 1;
@@ -33,6 +117,8 @@
   };
   G.xpFloor = function (lv) { return 50 * (lv - 1) * lv; }; // 当前级起点
   G.xpCeil = function (lv) { return 50 * lv * (lv + 1); };  // 下一级门槛
+  /* 玩家 HP 上限按等级定义式（G3） */
+  G.maxHpFor = function (lv) { return 50 + (lv - 1) * 5; };
 
   G.TITLES = [
     { min: 1, name: '见习勇者' },

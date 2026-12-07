@@ -7,6 +7,7 @@
 <meta name="description" content="yangfanwudi 的作品导航：Haste 模组、3D 模型检视器、单文件知识库墨库、规则怪谈游戏、GitHub 趋势早报、数独扫雷、落音钢琴、不烧心鉴定所、圈养羊饭、极寒掩体、卡坦岛、MathPlayground、截个面 SectionLab、打怪升级、三国杀台词、AI 背单词等 18 个站点入口。A hub for eighteen small tools, games and apps.">
 <link rel="canonical" href="https://yangfanwudi.github.io/">
 <meta name="theme-color" content="#0b0f14">
+<link rel="icon" type="image/png" href="/favicon.png">
 <meta name="google-site-verification" content="dX7fx28_Jql9WbgtfF-IIeVFPP8GKP9lrG2TQMxztGk">
 <meta property="og:type" content="website">
 <meta property="og:title" content="yangfanwudi · 作品导航">
@@ -15,10 +16,13 @@
 <style>
 :root{
   --bg:#0b0f14;--bg-2:#0e141c;--card:#121a24;--card-2:#16202c;
-  --fg:#e8eef6;--mut:#9aa8b8;--dim:#6f7f92;
-  --line:rgba(255,255,255,.09);--line-2:rgba(255,255,255,.16);
+  --fg:#e8eef6;--mut:#9aa8b8;--dim:#7f90a4;
+  --line:rgba(255,255,255,.09);--line-2:rgba(255,255,255,.18);
   --accent:#7c9cff;--accent-2:#58e0c0;
+  --amber:#ffd28a;--amber-line:rgba(255,210,138,.32);
   --max:1080px;
+  --ease-out:cubic-bezier(.2,.7,.2,1);
+  --ease-soft:cubic-bezier(.33,1,.68,1);
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -32,63 +36,151 @@ body{
   -webkit-font-smoothing:antialiased;
 }
 a{color:inherit;text-decoration:none}
+img{max-width:100%}
 .wrap{max-width:var(--max);margin:0 auto;padding:0 22px}
-header{border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;background:rgba(11,15,20,.82);backdrop-filter:blur(10px)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+/* ---------- 页头 ---------- */
+header{border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;background:rgba(11,15,20,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .bar{min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:16px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.02em}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.02em;min-height:44px}
 .brand .mark{width:28px;height:28px;border-radius:9px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:grid;place-items:center;color:#071018;font-size:14px;font-weight:800}
 .brand small{font-weight:500;color:var(--dim);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
-#langBtn{appearance:none;border:1px solid var(--line-2);background:transparent;color:var(--mut);border-radius:999px;padding:5px 13px;font-size:13px;cursor:pointer;font-family:inherit}
-#langBtn:hover,#langBtn:focus-visible{border-color:var(--accent);color:var(--fg);outline:none}
-.hero{padding:72px 0 42px}
+#langBtn{appearance:none;border:1px solid var(--line-2);background:transparent;color:var(--mut);border-radius:999px;min-width:44px;height:44px;padding:0 16px;font-size:13px;cursor:pointer;font-family:inherit;transition:border-color .2s ease,color .2s ease}
+#langBtn:hover{border-color:var(--accent);color:var(--fg)}
+@keyframes header-shadow{to{box-shadow:0 10px 30px -10px rgba(0,0,0,.45)}}
+
+/* ---------- 首屏 ---------- */
+.hero{padding:56px 0 40px}
 .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-2);margin:0 0 16px}
 .eyebrow::before{content:"";width:22px;height:1px;background:var(--accent-2);opacity:.7}
-h1{font-size:clamp(34px,6vw,58px);line-height:1.1;letter-spacing:-.03em;margin:0 0 18px;max-width:820px}
+h1{font-size:clamp(32px,5.6vw,54px);line-height:1.12;letter-spacing:-.025em;margin:0 0 18px;max-width:820px}
 h1 .grad{background:linear-gradient(100deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
 .lede{max-width:660px;color:var(--mut);font-size:17px;margin:0 0 8px}
-.meta{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:24px;font-size:13px;color:var(--dim)}
+.meta{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:22px;font-size:13px;color:var(--dim)}
 .meta span{display:inline-flex;align-items:center;gap:7px}
 .meta i{width:6px;height:6px;border-radius:50%;background:var(--accent-2);font-style:normal}
+.meta a{color:var(--fg);text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:.2em;transition:text-decoration-color .2s ease,color .2s ease}
+.meta a:hover{color:var(--accent);text-decoration-color:var(--accent)}
+
+/* Lab 总站横幅 */
+.lab{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin:28px 0 6px;padding:12px 18px;min-height:56px;border:1px solid var(--amber-line);border-radius:14px;background:linear-gradient(100deg,rgba(255,210,138,.10),rgba(255,210,138,.03));color:var(--fg);font-size:14px;line-height:1.5;transition:border-color .2s ease}
+.lab b{color:var(--amber);font-weight:600}
+.lab-sub{color:var(--dim);margin-left:10px;margin-right:auto}
+.lab-cta{color:var(--amber);font-size:12px;letter-spacing:.04em;white-space:nowrap}
+.lab:hover,.lab:focus-visible{border-color:rgba(255,210,138,.62)}
+
 .section-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin:26px 0 18px}
 .section-head h2{font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:0;font-weight:600}
 .section-head span{font-size:13px;color:var(--dim)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+
+/* ---------- 作品网格 ---------- */
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
 .card{
-  display:flex;flex-direction:column;min-height:210px;padding:20px 20px 18px;
+  display:flex;flex-direction:column;min-width:0;padding:14px 18px 18px;
   background:linear-gradient(180deg,var(--card),var(--card-2));
-  border:1px solid var(--line);border-radius:16px;position:relative;overflow:hidden;
-  transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;
+  border:1px solid var(--line);border-radius:18px;position:relative;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.03);
+  transition:transform .28s var(--ease-out),border-color .28s ease,box-shadow .28s ease;
 }
-.card::after{content:"";position:absolute;inset:auto -30% -55% auto;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,var(--glow,rgba(124,156,255,.18)),transparent 65%);opacity:.9;pointer-events:none}
-.card:hover,.card:focus-visible{transform:translateY(-3px);border-color:var(--line-2);box-shadow:0 16px 40px rgba(0,0,0,.32);outline:none}
-.card-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.thumb{
+  display:block;position:relative;aspect-ratio:16/9;margin:-4px -8px 14px;
+  border-radius:10px;overflow:hidden;background:#0e141c;
+}
+.thumb img{display:block;width:100%;height:100%;object-fit:cover;object-position:top center;transition:transform .6s var(--ease-out)}
+.thumb::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);pointer-events:none;transition:box-shadow .28s ease}
+.card-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
 .tag{font-size:11.5px;letter-spacing:.08em;color:var(--accent-2);border:1px solid rgba(88,224,192,.28);background:rgba(88,224,192,.08);padding:3px 9px;border-radius:999px;white-space:nowrap}
 .arrow{color:var(--dim);font-size:18px;line-height:1;transition:transform .2s ease,color .2s ease}
-.card:hover .arrow{transform:translate(2px,-2px);color:var(--fg)}
 .card h3{font-size:19px;line-height:1.35;margin:0 0 8px;letter-spacing:-.01em}
 .card h3 small{display:block;font-size:12.5px;font-weight:500;color:var(--dim);margin-top:3px;letter-spacing:.02em}
-.card p{margin:0;color:var(--mut);font-size:13.8px;line-height:1.65}
-.card .site{margin-top:auto;padding-top:16px;font-size:12px;color:var(--dim);letter-spacing:.02em}
-.about{margin:56px 0 0;padding:28px 0 0;border-top:1px solid var(--line);display:grid;grid-template-columns:1.2fr .8fr;gap:28px}
+.card p{margin:0;color:var(--mut);font-size:14px;line-height:1.6}
+.card .site{display:block;margin-top:auto;padding-top:14px;font-size:12px;color:var(--dim);letter-spacing:.02em;overflow-wrap:anywhere}
+.card .site::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--glow,var(--accent-2));margin-right:7px;vertical-align:2px}
+@media (hover:hover){
+  .card:hover{transform:translateY(-3px);border-color:var(--glow,var(--line-2));box-shadow:0 18px 40px -16px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.05)}
+  .card:hover .thumb img{transform:scale(1.04)}
+  .card:hover .thumb::after{box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+  .card:hover .arrow{transform:translate(2px,-2px);color:var(--fg)}
+}
+.card:focus-visible{outline:2px solid var(--accent);outline-offset:4px;transform:translateY(-3px);border-color:var(--glow,var(--line-2))}
+
+/* ---------- 关于 / 页脚 ---------- */
+.about{margin:64px 0 0;padding:28px 0 0;border-top:1px solid var(--line);display:grid;grid-template-columns:1.2fr .8fr;gap:28px}
 .about h2{font-size:18px;margin:0 0 10px}
 .about p{margin:0 0 10px;color:var(--mut);font-size:14.5px}
 .about a{color:var(--accent);border-bottom:1px solid rgba(124,156,255,.35)}
 .facts{display:grid;gap:10px;align-content:start}
 .fact{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px dashed var(--line);font-size:13px;color:var(--dim)}
-.fact b{color:var(--fg);font-weight:600}
+.fact b{color:var(--fg);font-weight:600;font-variant-numeric:tabular-nums}
 footer{margin-top:54px;border-top:1px solid var(--line);padding:24px 0 40px;font-size:12.5px;color:var(--dim)}
 .foot{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
 .foot nav{display:flex;flex-wrap:wrap;gap:8px 18px}
-.foot a{border-bottom:1px solid transparent}
-.foot a:hover{color:var(--fg);border-color:var(--line-2)}
-html[lang="en"] [data-lang="zh"],html[lang="zh-CN"] [data-lang="en"]{display:none!important}
-@media(max-width:720px){
-  .hero{padding:52px 0 30px}
-  .about{grid-template-columns:1fr;gap:18px}
-  .grid{grid-template-columns:1fr}
-  .card{min-height:0}
+.foot a{position:relative;color:var(--mut);transition:color .2s ease}
+.foot a::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .3s var(--ease-out)}
+.foot a:hover,.foot a:focus-visible{color:var(--fg)}
+.foot a:hover::after,.foot a:focus-visible::after{transform:scaleX(1)}
+
+/* ---------- 动效 ---------- */
+/* M1 首屏入场：只在打开时播一次 */
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes line-up{from{transform:translateY(105%)}to{transform:none}}
+@keyframes draw{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.eyebrow{animation:rise .6s var(--ease-soft) 60ms both}
+.eyebrow::before{transform-origin:left;animation:draw .7s var(--ease-soft) both}
+h1 .line{display:block;overflow:hidden;padding:.1em .08em .14em;margin:-.1em -.08em -.14em}
+h1 .line-in{display:block;animation:line-up .85s var(--ease-out) both}
+h1 .line:nth-child(2) .line-in{animation-delay:.09s}
+.lede{animation:rise .7s var(--ease-soft) .34s both}
+.meta{animation:rise .7s var(--ease-soft) .46s both}
+.lab{animation:rise .7s var(--ease-soft) .58s both}
+
+/* M2 首屏第一排配图：打开后从中间张开（时间驱动，只播一次） */
+@keyframes thumb-in{from{opacity:0;clip-path:inset(46% 18% 46% 18%)}to{opacity:1;clip-path:inset(0 0 0 0)}}
+.card:nth-child(-n+3) .thumb img{animation:thumb-in .9s var(--ease-out) both}
+.card:nth-child(1) .thumb img{animation-delay:.30s}
+.card:nth-child(2) .thumb img{animation-delay:.38s}
+.card:nth-child(3) .thumb img{animation-delay:.46s}
+/* M3 其余配图：进入视口时从 1.1 倍缓缓落回原大（滚动驱动；图片始终可见，不支持的浏览器没有这一步） */
+@keyframes thumb-settle{from{scale:1.1}to{scale:1}}
+@supports (animation-timeline: view()){
+  .card:nth-child(n+4){view-timeline-name:--card;view-timeline-axis:block}
+  .card:nth-child(n+4) .thumb img{animation:thumb-settle var(--ease-out) both;animation-timeline:--card;animation-range:entry 0% entry 70%}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+/* M5 页头：滚动 160px 内淡入投影 */
+@supports (animation-timeline: scroll()){
+  header{animation:header-shadow linear both;animation-timeline:scroll();animation-range:0 160px}
+}
+
+html[lang="en"] [data-lang="zh"],html[lang="zh-CN"] [data-lang="en"]{display:none!important}
+
+/* ---------- 响应式 ---------- */
+@media(max-width:979px){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:720px){
+  .hero{padding:36px 0 28px}
+  .lede{font-size:16px}
+  .about{grid-template-columns:1fr;gap:18px}
+}
+@media(max-width:599px){
+  .grid{grid-template-columns:minmax(0,1fr);gap:16px}
+  .card{padding:10px 12px 16px}
+  .thumb{margin:-2px -6px 12px}
+  .lab{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px;row-gap:2px;padding:12px 14px}
+  .lab b{grid-column:1;grid-row:1}
+  .lab-sub{grid-column:1 / -1;grid-row:2;margin-left:0}
+  .lab-cta{grid-column:2;grid-row:1}
+}
+
+/* ---------- 减少动效：关掉所有位移动画，只留颜色变化 ---------- */
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto!important}
+  *,*::before,*::after{transition:none!important;animation:none!important}
+  .card:hover,.card:focus-visible{transform:none}
+  .card:hover .thumb img{transform:none}
+  .card:hover .arrow{transform:none}
+}
 </style>
 <script type="application/ld+json">
 {
@@ -113,8 +205,8 @@ html[lang="en"] [data-lang="zh"],html[lang="zh-CN"] [data-lang="en"]{display:non
   <section class="hero">
     <p class="eyebrow"><span data-lang="zh">个人作品导航</span><span data-lang="en">Personal project hub</span></p>
     <h1>
-      <span data-lang="zh">做工具、游戏<br>和<span class="grad">小应用</span>。</span>
-      <span data-lang="en">Small tools, games<br>and <span class="grad">apps</span>.</span>
+      <span data-lang="zh"><span class="line"><span class="line-in">做工具、游戏</span></span><span class="line"><span class="line-in">和<span class="grad">小应用</span>。</span></span></span>
+      <span data-lang="en"><span class="line"><span class="line-in">Small tools, games</span></span><span class="line"><span class="line-in">and <span class="grad">apps</span>.</span></span></span>
     </h1>
     <p class="lede">
       <span data-lang="zh">这里汇集了我用 AI 辅助完成的 18 个站点。落地页只写真实的功能、数据和进度，不编造。每个站点都有自己的反馈入口。</span>
@@ -124,13 +216,13 @@ html[lang="en"] [data-lang="zh"],html[lang="zh-CN"] [data-lang="en"]{display:non
       <span><i></i><span data-lang="zh">18 个站点</span><span data-lang="en">18 sites</span></span>
       <span><i></i><span data-lang="zh">全部托管于 GitHub Pages</span><span data-lang="en">All on GitHub Pages</span></span>
       <span><i></i><span data-lang="zh">零外部依赖</span><span data-lang="en">Zero external dependencies</span></span>
-      <span><i></i><a href="https://blog.vocabfan.online/" style="color:var(--text);text-decoration:underline;text-underline-offset:.2em;"><span data-lang="zh">读开发日志 · VocabFan Lab</span><span data-lang="en">Read the build log · VocabFan Lab</span> ↗</a></span>
+      <span><i></i><a href="https://blog.vocabfan.online/"><span data-lang="zh">读开发日志 · VocabFan Lab</span><span data-lang="en">Read the build log · VocabFan Lab</span> ↗</a></span>
     </div>
   </section>
 
-  <a href="https://lab.vocabfan.online/" style="display:flex;align-items:center;justify-content:space-between;gap:18px;margin:28px 0 10px;padding:16px 20px;border:1px solid rgba(255,210,138,.32);background:linear-gradient(100deg,rgba(255,210,138,.10),rgba(255,210,138,.03));color:var(--text);text-decoration:none;font-size:14px;">
-    <span><b style="color:#ffd28a;font-weight:600;">VocabFan Lab 总站</b> <span style="color:var(--dim);margin-left:8px;">卡坦岛 · 截个面 · MathPlayground</span></span>
-    <span style="font-family:var(--mono);font-size:11px;color:#ffd28a;white-space:nowrap;">进入精选作品 →</span>
+  <a class="lab" href="https://lab.vocabfan.online/">
+    <b>VocabFan Lab 总站</b><span class="lab-sub">卡坦岛 · 截个面 · MathPlayground</span>
+    <span class="lab-cta">进入精选作品 →</span>
   </a>
 
   <div class="section-head">
@@ -139,126 +231,144 @@ html[lang="en"] [data-lang="zh"],html[lang="zh-CN"] [data-lang="en"]{display:non
   </div>
 
   <div class="grid">
-    <a class="card" href="https://yangfanwudi.github.io/theboys-site/" style="--glow:rgba(217,44,53,.20)">
+    <a class="card" href="https://yangfanwudi.github.io/theboys-site/" style="--glow:rgba(226,52,60,.62)">
+    <span class="thumb"><img src="assets/cards/theboys.webp" width="640" height="360" alt="" loading="eager" fetchpriority="high" decoding="async"></span>
       <div class="card-top"><span class="tag"><span data-lang="zh">游戏模组</span><span data-lang="en">Game mod</span></span><span class="arrow">↗</span></div>
       <h3>Haste × The Boys <small><span data-lang="zh">角色模组展示站</span><span data-lang="en">Character pack showcase</span></small></h3>
       <p><span data-lang="zh">祖国人与火车头两套公开皮肤，附 AethaModelSwap 前置依赖与完整安装步骤。非官方粉丝作品。</span><span data-lang="en">Two public skins — Homelander and A-Train — with the AethaModelSwap dependency and full install steps. Unofficial fan work.</span></p>
       <span class="site">theboys-site</span>
     </a>
 
-    <a class="card" href="https://yangfanwudi.github.io/model-inspector-site/" style="--glow:rgba(94,225,255,.18)">
+    <a class="card" href="https://yangfanwudi.github.io/model-inspector-site/" style="--glow:rgba(94,225,255,.62)">
+    <span class="thumb"><img src="assets/cards/modelinspector.webp" width="640" height="360" alt="" loading="eager" fetchpriority="high" decoding="async"></span>
       <div class="card-top"><span class="tag"><span data-lang="zh">3D 工具</span><span data-lang="en">3D tool</span></span><span class="arrow">↗</span></div>
       <h3>Model Inspector <small><span data-lang="zh">浏览器内模型检视器</span><span data-lang="en">Browser-based model inspector</span></small></h3>
       <p><span data-lang="zh">拖拽打开 glb/gltf，三点布光与程序化展台，PBR 材质检视，4K 透明背景导出，离线可用。</span><span data-lang="en">Drop in glb/gltf, inspect under a three-point rig on a procedural pedestal, switch to PBR mode, export 4K transparent PNGs — offline.</span></p>
       <span class="site">model-inspector-site</span>
     </a>
 
-    <a class="card" href="https://yangfanwudi.github.io/moku-site/" style="--glow:rgba(124,156,255,.18)">
+    <a class="card" href="https://yangfanwudi.github.io/moku-site/" style="--glow:rgba(124,108,246,.62)">
+    <span class="thumb"><img src="assets/cards/moku.webp" width="640" height="360" alt="" loading="eager" fetchpriority="high" decoding="async"></span>
       <div class="card-top"><span class="tag"><span data-lang="zh">效率工具</span><span data-lang="en">Productivity</span></span><span class="arrow">↗</span></div>
       <h3>墨库 Moku <small><span data-lang="zh">单文件知识库与看板</span><span data-lang="en">Single-file knowledge base</span></small></h3>
       <p><span data-lang="zh">一个 HTML 文件搞定 Markdown 编辑与看板，断网可用；ZIP 下载附 SHA256 校验值。</span><span data-lang="en">Markdown editing and a kanban view in one HTML file, fully offline. ZIP download with a published SHA256 checksum.</span></p>
       <span class="site">moku-site</span>
     </a>
 
-    <a class="card" href="https://yangfanwudi.github.io/yongye-site/" style="--glow:rgba(159,232,192,.18)">
+    <a class="card" href="https://yangfanwudi.github.io/yongye-site/" style="--glow:rgba(126,240,192,.62)">
+    <span class="thumb"><img src="assets/cards/yongye.webp" width="640" height="360" alt="" loading="eager" fetchpriority="low" decoding="async"></span>
       <div class="card-top"><span class="tag"><span data-lang="zh">游戏</span><span data-lang="en">Game</span></span><span class="arrow">↗</span></div>
       <h3>永昼便利店 <small><span data-lang="zh">伪人规则怪谈</span><span data-lang="en">Rules horror</span></small></h3>
       <p><span data-lang="zh">免费网页规则怪谈：12 条守则、22 个节点、24 种结局，点开就能玩，手机也行。正文中文。</span><span data-lang="en">A free rules-horror browser game: 12 rules, 22 nodes, 24 endings. Play instantly, mobile included. Game text is Chinese.</span></p>
       <span class="site">yongye-site</span>
     </a>
 
-    <a class="card" href="https://sudoku.vocabfan.online/" style="--glow:rgba(247,151,30,.22)">
+    <a class="card" href="https://sudoku.vocabfan.online/" style="--glow:rgba(247,151,30,.62)">
+    <span class="thumb"><img src="assets/cards/sudoku.webp" width="640" height="360" alt="" loading="eager" fetchpriority="low" decoding="async"></span>
       <div class="card-top"><span class="tag"><span data-lang="zh">游戏</span><span data-lang="en">Game</span></span><span class="arrow">↗</span></div>
       <h3>数独扫雷 <small><span data-lang="zh">数独 + 扫雷</span><span data-lang="en">Sudoku × Minesweeper</span></small></h3>
       <p><span data-lang="zh">标准 9×9 数独，但空格里藏着地雷；经典/简单/困难/17 数四种难度 + 每日挑战，免费、无需登录，手机可玩。</span><span data-lang="en">Standard 9×9 Sudoku with hidden mines. Four difficulties plus a daily challenge, free, no sign-up, mobile-friendly.</span></p>
       <span class="site">sudoku.vocabfan.online</span>
     </a>
 
-    <a class="card" href="https://yangfanwudi.github.io/luoyin-pianofall/" style="--glow:rgba(236,72,153,.20)">
+    <a class="card" href="https://yangfanwudi.github.io/luoyin-pianofall/" style="--glow:rgba(255,138,31,.62)">
+    <span class="thumb"><img src="assets/cards/luoyin.webp" width="640" height="360" alt="" loading="eager" fetchpriority="low" decoding="async"></span>
       <div class="card-top"><span class="tag"><span data-lang="zh">音乐 / 练习</span><span data-lang="en">Music / practice</span></span><span class="arrow">↗</span></div>
       <h3>落音 PianoFall <small><span data-lang="zh">在线钢琴与智能练习</span><span data-lang="en">Online piano</span></small></h3>
       <p><span data-lang="zh">浏览器里直接弹的在线钢琴，内置 95 首曲目，支持横屏演奏与练习。手机也能用。</span><span data-lang="en">A browser piano with 95 built-in pieces, landscape play mode and practice tools. Mobile-friendly.</span></p>
       <span class="site">luoyin-pianofall</span>
     </a>
 
-    <a class="card" href="https://bushaoxin-cn.pages.dev/" style="--glow:rgba(244,114,182,.20)">
+    <a class="card" href="https://bushaoxin-cn.pages.dev/" style="--glow:rgba(200,52,42,.62)">
+    <span class="thumb"><img src="assets/cards/bushaoxin.webp" width="640" height="360" alt="" loading="eager" fetchpriority="low" decoding="async"></span>
       <div class="card-top"><span class="tag"><span data-lang="zh">玩梗 / 内容</span><span data-lang="en">Fun / content</span></span><span class="arrow">↗</span></div>
       <h3>不烧心鉴定所 <small><span data-lang="zh">万物皆可鉴定</span><span data-lang="en">Meme verdict generator</span></small></h3>
       <p><span data-lang="zh">选几个选项，生成你的玩梗鉴定结论；短剧、职场、生活都能套。纯静态、点开就玩。</span><span data-lang="en">Pick a few options and get a meme verdict for short dramas, work or daily life. Static and instant.</span></p>
       <span class="site">bushaoxin-cn.pages.dev</span>
     </a>
 
-    <a class="card" href="https://yangfanwudi.github.io/quanyang-yangfan/" style="--glow:rgba(168,224,95,.20)">
+    <a class="card" href="https://yangfanwudi.github.io/quanyang-yangfan/" style="--glow:rgba(224,180,92,.62)">
+    <span class="thumb"><img src="assets/cards/quanyang.webp" width="640" height="360" alt="" loading="eager" fetchpriority="low" decoding="async"></span>
       <div class="card-top"><span class="tag"><span data-lang="zh">游戏 / 黑色幽默</span><span data-lang="en">Game / dark humor</span></span><span class="arrow">↗</span></div>
       <h3>圈养羊饭 <small><span data-lang="zh">单文件养羊模拟</span><span data-lang="en">Single-file sheep sim</span></small></h3>
       <p><span data-lang="zh">养羊、喂饭、熬汁、进贡，别让巨羊神饿死。单文件 HTML5 原型，手机也能玩。</span><span data-lang="en">Raise sheep, feed them, brew juice and make offerings — don't let the giant sheep god starve. A single-file HTML5 prototype, mobile-friendly.</span></p>
       <span class="site">quanyang-yangfan</span>
     </a>
 
-    <a class="card" href="https://yangfanwudi.github.io/frost-bunker/" style="--glow:rgba(96,165,250,.18)">
+    <a class="card" href="https://yangfanwudi.github.io/frost-bunker/" style="--glow:rgba(240,168,58,.62)">
+    <span class="thumb"><img src="assets/cards/frostbunker.webp" width="640" height="360" alt="" loading="eager" fetchpriority="low" decoding="async"></span>
       <div class="card-top"><span class="tag"><span data-lang="zh">游戏 / 挂机</span><span data-lang="en">Game / idle</span></span><span class="arrow">↗</span></div>
       <h3>极寒掩体 <small><span data-lang="zh">资本家挂机录</span><span data-lang="en">Frost Bunker Idle</span></small></h3>
       <p><span data-lang="zh">蒸汽煤矿、市民税金、蒸汽机器人；在极寒末日里经营掩体，盯紧不满值。9:16 纯前端挂机游戏，进度自动保存。</span><span data-lang="en">Run a bunker in an endless winter: coal, taxes, steam robots and unrest. A 9:16 pure-frontend idle game with autosave.</span></p>
       <span class="site">frost-bunker</span>
     </a>
 
-    <a class="card" href="https://catan.vocabfan.online/" style="--glow:rgba(217,179,108,.20)">
+    <a class="card" href="https://catan.vocabfan.online/" style="--glow:rgba(217,179,108,.62)">
+    <span class="thumb"><img src="assets/cards/catan.webp" width="640" height="360" alt="" loading="eager" fetchpriority="low" decoding="async"></span>
       <div class="card-top"><span class="tag"><span data-lang="zh">桌游 / 单机</span><span data-lang="en">Board game</span></span><span class="arrow">↗</span></div>
       <h3>卡坦岛 <small><span data-lang="zh">网页单机版</span><span data-lang="en">Catan web</span></small></h3>
       <p><span data-lang="zh">经典桌游的纯网页实现：2~4 人、真人/AI 混合、三档 AI，双击一个 HTML 就能开一局。</span><span data-lang="en">A pure-web Catan: 2–4 players, human/AI mix, three AI levels, runs from a single HTML file.</span></p>
       <span class="site">catan.vocabfan.online</span>
     </a>
 
-    <a class="card" href="https://hub.vocabfan.online/math/" style="--glow:rgba(124,156,255,.20)">
+    <a class="card" href="https://hub.vocabfan.online/math/" style="--glow:rgba(53,224,230,.62)">
+    <span class="thumb"><img src="assets/cards/math.webp" width="640" height="360" alt="" loading="eager" fetchpriority="low" decoding="async"></span>
       <div class="card-top"><span class="tag"><span data-lang="zh">学习 / 可视化</span><span data-lang="en">Learning / visual</span></span><span class="arrow">↗</span></div>
       <h3>MathPlayground <small><span data-lang="zh">大学数学互动实验室</span><span data-lang="en">Interactive math lab</span></small></h3>
       <p><span data-lang="zh">高等数学、复变函数、概率统计 21 个互动关卡；拖拽、缩放、动画演示，把公式变成能玩的东西。</span><span data-lang="en">Twenty-one interactive levels across calculus, complex analysis and probability — drag, zoom and animate formulas until they make sense.</span></p>
       <span class="site">hub.vocabfan.online/math</span>
     </a>
 
-    <a class="card" href="https://section-lab-hw47h7ds6li.qoder.zone/" style="--glow:rgba(198,245,106,.20)">
+    <a class="card" href="https://section-lab-hw47h7ds6li.qoder.zone/" style="--glow:rgba(198,245,106,.62)">
+    <span class="thumb"><img src="assets/cards/sectionlab.webp" width="640" height="360" alt="" loading="eager" fetchpriority="low" decoding="async"></span>
       <div class="card-top"><span class="tag"><span data-lang="zh">学习 / 3D</span><span data-lang="en">Learning / 3D</span></span><span class="arrow">↗</span></div>
       <h3>截个面 SectionLab <small><span data-lang="zh">立体几何截面实验台</span><span data-lang="en">Geometry section lab</span></small></h3>
       <p><span data-lang="zh">2026 Qoder 高校创造力大赛 StudyHack 参赛作品。棱上点三个点，实时切出截面，显示形状、面积与周长。</span><span data-lang="en">A Qoder 2026 StudyHack entry: place three points on edges and get a live cross-section with shape, area and perimeter.</span></p>
       <span class="site">qoder.zone / section</span>
     </a>
 
-    <a class="card" href="https://hub.vocabfan.online/task/" style="--glow:rgba(255,180,80,.20)">
+    <a class="card" href="https://hub.vocabfan.online/task/" style="--glow:rgba(124,92,246,.62)">
+    <span class="thumb"><img src="assets/cards/task.webp" width="640" height="360" alt="" loading="eager" fetchpriority="low" decoding="async"></span>
       <div class="card-top"><span class="tag"><span data-lang="zh">效率 / 游戏化</span><span data-lang="en">Productivity / gamified</span></span><span class="arrow">↗</span></div>
       <h3>打怪升级 <small><span data-lang="zh">日常任务看板</span><span data-lang="en">Daily quest board</span></small></h3>
       <p><span data-lang="zh">把日常任务变成怪物讨伐：完成得 XP、升级、掉装备、拿成就；数据只存本地，可导出备份。</span><span data-lang="en">Turn daily tasks into monster hunts: earn XP, level up, collect gear and achievements. Local-first, exportable.</span></p>
       <span class="site">hub.vocabfan.online/task</span>
     </a>
 
-    <a class="card" href="https://hub.vocabfan.online/sgs/" style="--glow:rgba(214,178,94,.20)">
+    <a class="card" href="https://hub.vocabfan.online/sgs/" style="--glow:rgba(214,178,94,.62)">
+    <span class="thumb"><img src="assets/cards/sgs.webp" width="640" height="360" alt="" loading="eager" fetchpriority="low" decoding="async"></span>
       <div class="card-top"><span class="tag"><span data-lang="zh">游戏 / 资料</span><span data-lang="en">Game / reference</span></span><span class="arrow">↗</span></div>
       <h3>三国杀·台词研习册 <small><span data-lang="zh">武将 / 台词 / 皮肤</span><span data-lang="en">Sanguosha study book</span></small></h3>
       <p><span data-lang="zh">2,582 名武将、8,665 句台词，按天推荐一名武将；可听语音、记笔记、查皮肤台词。纯前端，本地存档。</span><span data-lang="en">2,582 generals and 8,665 voice lines with a daily pick, audio, notes and skin lines. Static, local-first.</span></p>
       <span class="site">hub.vocabfan.online/sgs</span>
     </a>
 
-    <a class="card" href="https://yangfanwudi.github.io/github-daily-site/" style="--glow:rgba(88,166,255,.18)">
+    <a class="card" href="https://yangfanwudi.github.io/github-daily-site/" style="--glow:rgba(88,166,255,.62)">
+    <span class="thumb"><img src="assets/cards/github-daily.webp" width="640" height="360" alt="" loading="eager" fetchpriority="low" decoding="async"></span>
       <div class="card-top"><span class="tag"><span data-lang="zh">开发工具</span><span data-lang="en">Dev tool</span></span><span class="arrow">↗</span></div>
       <h3>GitHub 热门推送 <small><span data-lang="zh">每日趋势中文早报</span><span data-lang="en">Daily trending digest</span></small></h3>
       <p><span data-lang="zh">Python 定时抓取 GitHub 趋势，去重评分后生成 Top 12 中文早报，每天 20:00 自动运行。</span><span data-lang="en">A Python tool that fetches GitHub trending, dedupes and scores it, and publishes a top-12 Chinese digest every evening at 20:00.</span></p>
       <span class="site">github-daily-site</span>
     </a>
 
-    <a class="card" href="https://yangfanwudi.github.io/ziliao-mini-site/" style="--glow:rgba(124,58,237,.18)">
+    <a class="card" href="https://yangfanwudi.github.io/ziliao-mini-site/" style="--glow:rgba(123,92,245,.62)">
+    <span class="thumb"><img src="assets/cards/ziliao-mini.webp" width="640" height="360" alt="" loading="eager" fetchpriority="low" decoding="async"></span>
       <div class="card-top"><span class="tag"><span data-lang="zh">开发中</span><span data-lang="en">In development</span></span><span class="arrow">↗</span></div>
       <h3>ExamFlow <small><span data-lang="zh">刷题小程序</span><span data-lang="en">Quiz mini program</span></small></h3>
       <p><span data-lang="zh">全考种题库、错题本、富文本渲染与导出。尚未发布，进度和接口数量全部来自真实开发记录。</span><span data-lang="en">Question banks across exam types, a wrong-answer book, rich-text rendering and export. Not yet published; milestones come from real development records.</span></p>
       <span class="site">ziliao-mini-site</span>
     </a>
 
-    <a class="card" href="https://yangfanwudi.github.io/beidanci-site/" style="--glow:rgba(185,58,34,.20)">
+    <a class="card" href="https://yangfanwudi.github.io/beidanci-site/" style="--glow:rgba(181,55,42,.62)">
+    <span class="thumb"><img src="assets/cards/beidanci.webp" width="640" height="360" alt="" loading="eager" fetchpriority="low" decoding="async"></span>
       <div class="card-top"><span class="tag"><span data-lang="zh">学习应用</span><span data-lang="en">Learning app</span></span><span class="arrow">↗</span></div>
       <h3>AI 背单词 <small><span data-lang="zh">复习优先的间隔重复</span><span data-lang="en">Reviews-first SRS</span></small></h3>
       <p><span data-lang="zh">每日新词名额、三档评分、五本词书、多端同步；AI 讲解卡、AI 测验、问 AI 与每日小故事。</span><span data-lang="en">A daily new-word quota, three-grade rating, five word books, cross-device sync, plus AI explainer cards, quizzes, ask-AI and a daily story.</span></p>
       <span class="site">beidanci-site</span>
     </a>
 
-    <a class="card" href="https://yangfanwudi.github.io/mt-site/" style="--glow:rgba(217,179,108,.20)">
+    <a class="card" href="https://yangfanwudi.github.io/mt-site/" style="--glow:rgba(217,179,108,.62)">
+    <span class="thumb"><img src="assets/cards/mt.webp" width="640" height="360" alt="" loading="eager" fetchpriority="low" decoding="async"></span>
       <div class="card-top"><span class="tag"><span data-lang="zh">游戏攻略</span><span data-lang="en">Game guide</span></span><span class="arrow">↗</span></div>
       <h3>我叫MT：崛起 <small><span data-lang="zh">非官方玩家攻略站</span><span data-lang="en">Unofficial fan guide</span></small></h3>
       <p><span data-lang="zh">英雄图鉴、阵容推荐、新手入门、资源规划与交流区。与游戏官方无关，内容仅供参考。</span><span data-lang="en">Hero reference, lineup recommendations, beginner tips, resource planning and a community area. Unofficial; for reference only.</span></p>

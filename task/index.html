@@ -37,13 +37,19 @@
       <div class="player-main">
         <div class="player-top">
           <span class="player-title" id="playerTitle">见习勇者</span>
+          <button class="gold-chip" id="goldChip" aria-haspopup="dialog" title="打开勇者商店">🪙 <b id="goldVal">0</b></button>
           <span class="streak" id="streakTag">🔥 连续 0 天 · 最佳 0 天</span>
+          <span class="low-morale" id="lowMoraleTag" hidden>😵 士气低落</span>
         </div>
         <div class="xpbar">
           <div class="xpbar-fill" id="xpFill" style="width:0%"></div>
           <span class="xpbar-text" id="xpText">0 / 100 XP</span>
         </div>
+        <div class="hp-mini" id="hpMini" role="img" aria-label="玩家 HP 50 / 50">
+          <div class="hp-mini-fill" id="hpFill" style="width:100%"></div>
+        </div>
       </div>
+      <button class="btn icon sound-btn" id="soundBtn" aria-label="声音开关" aria-pressed="true" title="声音开关">🔊</button>
     </div>
   </header>
 
@@ -82,7 +88,7 @@
     <button class="btn ghost" id="importBtn">📥 导入存档</button>
     <input type="file" id="importFile" accept=".json,application/json" hidden>
     <button class="btn danger" id="resetBtn">重置存档</button>
-    <span class="foot-note">v1.7 · 数据保存在本浏览器 localStorage，请定期导出备份</span>
+    <span class="foot-note">v2.0 · 数据保存在本浏览器 localStorage，请定期导出备份</span>
     <a class="foot-link" href="https://hub.vocabfan.online/">← 返回 zcode 站点导航</a>
   </footer>
 
@@ -154,12 +160,42 @@
     </form>
   </div>
 
+  <!-- 勇者商店模态框（顶栏金 chip 打开） -->
+  <div class="modal-backdrop" id="shopModal" hidden>
+    <div class="modal shop-modal" role="dialog" aria-modal="true" aria-labelledby="shopTitle">
+      <h3 id="shopTitle">🛒 勇者商店　<span class="shop-wallet" id="shopGold">🪙 0</span></h3>
+      <div class="shop-grid" id="shopGrid"></div>
+      <h4 class="shop-sub">🎒 背包 <span id="bagCount"></span></h4>
+      <div class="bag-grid" id="bagGrid"></div>
+      <div class="modal-actions"><button type="button" class="btn ghost" data-close>关闭</button></div>
+    </div>
+  </div>
+
+  <!-- 连击里程碑庆典 overlay（z-60，仅里程碑触发） -->
+  <div class="celebrate" id="celebrationOverlay" hidden role="dialog" aria-modal="true" aria-label="连击里程碑">
+    <img class="celebrate-bg" src="assets/img/celebration-sky.webp" alt="" aria-hidden="true">
+    <div class="celebrate-inner">
+      <img class="celebrate-hero" src="assets/img/hero-portrait.webp" alt="" width="180" height="180">
+      <div class="celebrate-title">连续讨伐 <b id="celebDays">7</b> 天！</div>
+      <div class="celebrate-sub" id="celebSub"></div>
+      <div class="celebrate-actions">
+        <button class="btn primary" id="celebClaim">领取 30 🪙</button>
+        <button class="btn ghost" id="celebShare">⬇ 保存战报卡</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 战斗浮字层（克隆怪物/跳字/彩带/粒子；在 toast 之前） -->
+  <div class="fx-stage" id="fxStage" aria-hidden="true"></div>
+
   <div class="toasts" id="toasts"></div>
 
   <noscript>本看板需要启用 JavaScript 才能运行。</noscript>
 
   <script src="js/game.js"></script>
   <script src="js/state.js"></script>
+  <script src="js/sfx.js"></script>
+  <script src="js/fx.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/app.js"></script>
 </body>
