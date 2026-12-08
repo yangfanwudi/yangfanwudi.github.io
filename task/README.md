@@ -4,7 +4,8 @@
 
 - 线上地址：https://hub.vocabfan.online/task/
 - 所属总站：[zcode 站点导航（hub）](https://hub.vocabfan.online/)
-- 版本：v1.7 · 纯静态，无构建步骤，无后端
+- 版本：v1.8 · 纯静态，无构建步骤，无后端
+- 2026-12-08：明亮的勇者营地改版 + lastKillDate 存量数据语义修复
 
 ![打怪升级看板桌面端截图](docs/screenshot-desktop.png)
 
