@@ -1,0 +1,1 @@
+import{$ as e}from"./index-BGk2J023.js";function t(t,n){let r=0,i=null,a=!0,o=e=>{if(!a)return;let s=Math.min((e-i)/1e3,.05);i=e,n(t.time,s),r=requestAnimationFrame(o)};r=requestAnimationFrame(e=>{i=e,r=requestAnimationFrame(o)}),e(()=>{a=!1,cancelAnimationFrame(r)})}var n=(e,t)=>{let n=e.__vccOpts||e;for(let[e,r]of t)n[e]=r;return n};export{t as n,n as t};
