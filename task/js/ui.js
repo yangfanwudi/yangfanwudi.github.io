@@ -106,32 +106,13 @@
     }
   }
 
-  /* ---------- Boss 横幅「深渊竞技场」（骨架常驻，仅更新节点） ---------- */
-  let bossBuilt = false;
-  let bossBuiltKey = null;
+  /* ---------- Boss 横幅「深渊竞技场」（骨架常驻在 index.html，这里只更新节点） ----------
+   * 性能修复：骨架不再由 JS innerHTML 注入（旧 buildBossSkeleton 已删除）。
+   * 首屏 HTML 里就有完整骨架（含 LCP 舞台背景图 fetchpriority=high），首帧几何稳定，
+   * 统计区不会被注入内容下推（CLS 0.691 → 首帧即终态）。weeklyKey 变化只是文本/宽度更新，
+   * 结构不变，无需重建（原「weeklyKey 变化时 innerHTML 重建」的分支一并移除）。
+   */
   let bossCharged = false;
-
-  function buildBossSkeleton() {
-    const el = $('#bossBanner');
-    el.innerHTML =
-      '<img class="stage-bg" src="assets/img/arena-stage.webp" alt="" aria-hidden="true">' +
-      '<img class="boss-img idle" id="bossImg" src="assets/icons/boss.png" alt="本周 Boss 头像" width="96" height="96">' +
-      '<div class="boss-info">' +
-        '<div class="boss-top"><h2 id="bossName">👑 本周 Boss</h2>' +
-        '<span class="boss-week" id="bossWeek"></span></div>' +
-        '<div class="boss-desc" id="bossDesc"></div>' +
-        '<div class="ragebar" id="rageBar" role="img" aria-label="Boss 怒气 0/5">' +
-          '<i></i><i></i><i></i><i></i><i></i>' +
-        '</div>' +
-        '<div class="hpbar">' +
-          '<div class="hpbar-ghost" id="hpGhost"></div>' +
-          '<div class="hpbar-fill" id="hpFillBar"></div>' +
-          '<span class="hpbar-text" id="hpText"></span>' +
-        '</div>' +
-      '</div>' +
-      '<div class="boss-actions"><button class="btn ghost" id="bossEditBtn">编辑 Boss</button></div>';
-    $('#bossEditBtn').addEventListener('click', openBossModal);
-  }
 
   function renderBoss() {
     const s = MB.state.state, g = MB.game;
@@ -142,12 +123,6 @@
     const pct = Math.max(0, Math.min(100, Math.round(b.hp / Math.max(1, b.maxHp) * 100)));
     const el = $('#bossBanner');
 
-    // 仅当 weeklyKey 变化或首次渲染才允许 innerHTML 重建（规格 3.2 硬性要求）
-    if (!bossBuilt || b.weeklyKey !== bossBuiltKey) {
-      buildBossSkeleton();
-      bossBuilt = true;
-      bossBuiltKey = b.weeklyKey;
-    }
     el.classList.toggle('boss-defeated', defeated);
 
     // 常驻节点只更新文本/宽度/类
@@ -205,11 +180,15 @@
     }
   }
 
-  /* ---------- 三栏看板 ---------- */
+  /* ---------- 三栏看板 ----------
+   * 列壳（.col / 列头 / 计数 / 空态图 / 召唤按钮）常驻在 index.html 首屏 HTML 里，
+   * 这里只更新每列的 .cards 内容与计数 —— 首帧几何由静态骨架占住，卡片注入不再
+   * 把下方统计区整体下推（CLS）；每次渲染也少一次整板 innerHTML 重建。
+   */
   const COLS = [
-    { status: 'todo', title: '🐺 待讨怪物', empty: '今日领地很平静…点击下方按钮召唤任务。', addBtn: true },
-    { status: 'doing', title: '⚔️ 战斗中', empty: '没有战斗中的怪物。去「待讨怪物」里开战吧！' },
-    { status: 'done', title: '✨ 已击败', empty: '今天还没有战果，击败一只试试！' }
+    { status: 'todo', empty: '今日领地很平静…点击下方按钮召唤任务。' },
+    { status: 'doing', empty: '没有战斗中的怪物。去「待讨怪物」里开战吧！' },
+    { status: 'done', empty: '今天还没有战果，击败一只试试！' }
   ];
 
   let boardEntered = false; // 首屏瀑布只播一次
@@ -218,20 +197,18 @@
     const s = MB.state.state;
     const board = $('#board');
     const enter = !boardEntered && !MB.fx.reduced();
-    board.innerHTML = COLS.map(function (col, colIdx) {
+    COLS.forEach(function (col, colIdx) {
+      const shell = board.querySelector('.col[data-status="' + col.status + '"]');
+      if (!shell) return;
       const list = s.tasks.filter(function (t) { return t.status === col.status; })
         .sort(function (a, b) { return (b.doneAt || b.createdAt) - (a.doneAt || a.createdAt); });
       const cards = list.map(function (t, i) { return cardHtml(t, enter, colIdx, i); }).join('');
       const emptyHtml = list.length ? '' :
-        '<div class="empty"><img src="assets/icons/empty-state.png" alt="" width="92" height="92" loading="lazy"><p>' + col.empty + '</p></div>';
-      return '<section class="col' + (enter ? ' enter' : '') + '"' +
-        (enter ? ' style="animation-delay:' + (60 * colIdx) + 'ms"' : '') +
-        ' data-status="' + col.status + '">' +
-        '<header class="col-head"><h2>' + col.title + '</h2><span class="col-count">' + list.length + '</span></header>' +
-        '<div class="cards">' + cards + emptyHtml + '</div>' +
-        (col.addBtn ? '<button class="btn add-btn" id="addTaskBtn">＋ 讨伐新任务</button>' : '') +
-        '</section>';
-    }).join('');
+        '<div class="empty"><img src="assets/icons/empty-state.webp" alt="" width="92" height="92" loading="lazy"><p>' + col.empty + '</p></div>';
+      shell.querySelector('.cards').innerHTML = cards + emptyHtml;
+      const count = shell.querySelector('.col-count');
+      if (count) count.textContent = String(list.length);
+    });
     boardEntered = true;
     bindCardDnd();
   }
@@ -615,6 +592,8 @@
 
   /* ---------- 一次性事件绑定 ---------- */
   U.bindOnce = function () {
+    // Boss 横幅骨架常驻在 index.html：编辑按钮在这里一次性绑定
+    $('#bossEditBtn').addEventListener('click', openBossModal);
     // 看板：点击（事件委托）+ 拖放
     const board = $('#board');
     board.addEventListener('click', onBoardClick);

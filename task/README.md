@@ -38,15 +38,23 @@ python -m http.server 8080
 
 ```
 task/
-├── index.html      # 页面结构 + SEO meta（description/canonical/og/twitter）
-├── css/style.css   # 全部样式（含响应式与 prefers-reduced-motion）
+├── index.html      # 页面结构 + SEO meta + 内联首屏关键样式（<style>）+ 静态首屏骨架
+├── css/
+│   ├── style.css        # 全部样式源码（含响应式与 prefers-reduced-motion）
+│   ├── style.min.css    # style.css 的 csso 压缩产物（页面实际异步加载的是它）
+│   ├── critical.src.css # 首屏关键样式源码（规则拷贝自 style.css，改 style.css 后需同步）
+│   └── critical.min.css # critical.src.css 的 csso 压缩产物（已被内联进 index.html）
 ├── js/
 │   ├── game.js     # 游戏规则：等级曲线、称号、装备、成就
 │   ├── state.js    # 数据模型与 localStorage 持久化、每日/每周重置
 │   ├── ui.js       # 渲染与交互：看板、图表、模态框、Toast、focus trap
-│   └── app.js      # 入口：装载存档、订阅击杀事件
+│   ├── app.js      # 入口：装载存档、订阅击杀事件
+│   ├── sfx.js      # Web Audio 合成音效
+│   ├── fx.js       # 动效层：浮字/粒子/庆典/战报卡
+│   └── *.min.js    # 各自源码的 terser 压缩产物（index.html 引用的全是 .min.js）
 └── assets/
-    ├── icons/      # 怪物/Boss/Logo 等逐像素图标（见 originals/ 说明）
+    ├── icons/      # 怪物/Boss/Logo 等逐像素图标（.png 原图保留；页面引用降采样 .webp）
+    ├── img/        # 舞台背景/庆典背景/立绘（页面引用降采样 .webp，1536/1024 原图保留）
     └── og-cover.jpg  # 1200×630 社交分享封面（真实界面截图）
 ```
 
@@ -57,8 +65,35 @@ task/
 ## 资产说明
 
 - 全部图像素材为本站自制（生成式绘制，见 `tools/gen_assets.py` 的提示词记录），无二创/第三方版权素材
-- `assets/icons/originals/` 是生成时的 1024×1024 原图（约 6.8MB），**仅作再生成底稿，不随线上部署**；线上只使用缩放后的图标 PNG
-- 图标 PNG 是逐像素绘制产物，暂未转 WebP——这些图 PNG 压缩率已接近极限，转换收益小于引入额外构建步骤的代价；如需进一步优化可在部署侧加 CDN 图片压缩
+- `assets/icons/originals/` 是生成时的 1024×1024 原图（约 6.8MB），**仅作再生成底稿，不随线上部署**
+- 页面引用的图标是按显示尺寸降采样的 **WebP**（2026-12 性能优化：boss 192×128 / logo 84×84 / empty-state 184×184 / monster-* 92px 级，合计约 45KB，替代约 350KB 的 256px PNG；PNG 原图保留在同目录，favicon 仍用 `logo.png`）
+- `assets/img/` 下页面引用 `arena-stage-720.webp`（720×480，LCP 图 srcset 的 1x 候选）与 `hero-portrait-360.webp`；1536 宽原图保留作 srcset 高分屏候选，`celebration-sky.webp` 未动
+
+## 性能与压缩（2026-12 优化）
+
+针对打怪页 CLS 0.691 / LCP 4.0s 的修复（基线审计 P63）：
+
+1. **静态首屏骨架**（CLS 主因）：`#bossBanner`、`#board` 三列壳、`#totalsRow` 速报条全部写进初始 HTML（占位文本与 `state.js defaults()` 初始存档一致），js 只原地更新节点/列内卡片，首帧几何即终态，统计区不再被注入内容下推。`ui.js` 因此删除了 `buildBossSkeleton`（骨架常驻）并把 `renderBoard` 从整板 `innerHTML` 重建改为按列更新 `.cards` 与计数。
+2. **LCP 图**：舞台背景 `arena-stage` 移入初始 HTML 并加 `fetchpriority="high"` + `srcset`（720w / 1536w 按 `sizes` 取图），替代原 js 注入的无尺寸全量下载。
+3. **CSS 不再渲染阻塞**：首屏关键样式内联进 `index.html` 的 `<style>`（源码 `css/critical.src.css`），全量样式 `css/style.min.css` 用 `preload + onload` 异步加载（`<noscript>` 兜底）。
+4. **图片 WebP 化**：图标与立绘按 2× 显示尺寸降采样转 WebP（约省 250KB），PNG 原图保留。
+5. **压缩产物**：js 用 terser、css 用 csso 压缩；页面引用的全是 `.min.*`。
+
+**改源码后必须重新压缩**（无构建步骤，命令在工作区根目录跑）：
+
+```bash
+# JS（每个文件）
+npx --yes terser task/js/ui.js -c -m -o task/js/ui.min.js   # game/state/sfx/fx/app 同理
+# CSS
+npx --yes csso-cli task/css/style.css --output task/css/style.min.css
+npx --yes csso-cli task/css/critical.src.css --output task/css/critical.min.css
+# 然后把 critical.min.css 内容粘进 index.html 的 <style>（替换旧内容）
+```
+
+同步纪律：
+
+- 改了 `style.css` 中首屏相关规则（顶栏/Boss 横幅/看板/速报条/统计卡外壳/两个断点/reduced-motion），要同步改 `critical.src.css`（该文件头有清单），再重压内联。
+- 改了 `js/*.js` 后重压同名 `.min.js`；`game.min.js` 头部有一条手工保留的「借鉴声明」注释，重压后如被清掉需补回。
 
 ## 部署
 

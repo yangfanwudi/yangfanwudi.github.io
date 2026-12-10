@@ -8,12 +8,12 @@
   window.MB = window.MB || {}; // 全局命名空间守卫（首个加载的脚本负责创建）
   const G = {};
 
-  /* 难度 → 怪物形象与经验值 */
+  /* 难度 → 怪物形象与经验值（图标用降采样 WebP，显示尺寸 46px 框 @2x=92px） */
   G.DIFF = {
-    easy:   { name: '简单', xp: 10, icon: 'assets/icons/monster-easy.png',   cls: 'diff-easy' },
-    normal: { name: '普通', xp: 20, icon: 'assets/icons/monster-normal.png', cls: 'diff-normal' },
-    hard:   { name: '困难', xp: 40, icon: 'assets/icons/monster-hard.png',   cls: 'diff-hard' },
-    epic:   { name: '史诗', xp: 80, icon: 'assets/icons/monster-epic.png',   cls: 'diff-epic' }
+    easy:   { name: '简单', xp: 10, icon: 'assets/icons/monster-easy.webp',   cls: 'diff-easy' },
+    normal: { name: '普通', xp: 20, icon: 'assets/icons/monster-normal.webp', cls: 'diff-normal' },
+    hard:   { name: '困难', xp: 40, icon: 'assets/icons/monster-hard.webp',   cls: 'diff-hard' },
+    epic:   { name: '史诗', xp: 80, icon: 'assets/icons/monster-epic.webp',   cls: 'diff-epic' }
   };
 
   /* 任务类别 → 四维属性 */
